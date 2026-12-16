@@ -3,6 +3,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import 'profile_screen.dart';
 
+import 'tasks_screen.dart';
+import 'courses_screen.dart';
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -97,13 +100,14 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final pages = [
       _dashboard(),
-      const Center(child: Text('Tasks - Coming Next')),
+      const TasksScreen(),
+      const CoursesScreen(),
       const Center(child: Text('Calendar - Coming Next')),
       const ProfileScreen(),
     ];
 
     return Scaffold(
-      appBar: _selectedIndex == 3
+      appBar: _selectedIndex == 4
           ? null
           : AppBar(title: const Text('StudyFlow'), centerTitle: true),
       body: pages[_selectedIndex],
@@ -117,6 +121,10 @@ class _HomeScreenState extends State<HomeScreen> {
           NavigationDestination(
             icon: Icon(Icons.assignment_outlined),
             label: 'Tasks',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.book_outlined),
+            label: 'Courses',
           ),
           NavigationDestination(
             icon: Icon(Icons.calendar_month),

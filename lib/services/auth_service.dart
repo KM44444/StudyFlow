@@ -7,16 +7,14 @@ class AuthService {
 
   User? get currentUser => _auth.currentUser;
 
-  Stream<User?> get authStateChanges =>
-      _auth.authStateChanges();
+  Stream<User?> get authStateChanges => _auth.authStateChanges();
 
   Future<UserCredential> register({
     required String name,
     required String email,
     required String password,
   }) async {
-    final credential =
-        await _auth.createUserWithEmailAndPassword(
+    final credential = await _auth.createUserWithEmailAndPassword(
       email: email.trim(),
       password: password,
     );
@@ -46,9 +44,7 @@ class AuthService {
   }
 
   Future<void> resetPassword(String email) {
-    return _auth.sendPasswordResetEmail(
-      email: email.trim(),
-    );
+    return _auth.sendPasswordResetEmail(email: email.trim());
   }
 
   Future<void> logout() {

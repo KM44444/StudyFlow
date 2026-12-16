@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "392400190403",
+    "project_id": "studyflow-10e5d",
+    "storage_bucket": "studyflow-10e5d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:392400190403:android:867a17854d8704714c5b76",
+        "android_client_info": {
+          "package_name": "com.studyflow.studyflow"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBp-fN3KKaOEOawdCm4NOIV-xjj44D2Ld0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

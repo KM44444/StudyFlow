@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-import 'profile_screen.dart';
+import '../models/task_model.dart';
+import '../services/task_service.dart';
+import '../widgets/statistic_card.dart';
 
 import 'tasks_screen.dart';
 import 'courses_screen.dart';
+import 'calendar_screen.dart';
+import 'profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -16,11 +20,45 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
 
+  late final Stream<List<TaskModel>> _tasks;
+
+  @override
+  void initState() {
+    super.initState();
+    _tasks = TaskService().getTasks();
+  }
+
   Widget _dashboard() {
-    return StreamBuilder<User?>(
-      stream: FirebaseAuth.instance.userChanges(),
+    final user = FirebaseAuth.instance.currentUser;
+
+    return StreamBuilder<List<TaskModel>>(
+      stream: _tasks,
       builder: (context, snapshot) {
-        final user = snapshot.data;
+        if (snapshot.hasError) {
+          return const Center(child: Text('Unable to load statistics.'));
+        }
+
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final tasks = snapshot.data!;
+
+        final total = tasks.length;
+
+        final completed = tasks.where((task) => task.isCompleted).length;
+
+        final pending = total - completed;
+
+        final now = DateTime.now();
+
+        final today = DateTime(now.year, now.month, now.day);
+
+        final overdue = tasks.where((task) {
+          return !task.isCompleted && task.dueDate.isBefore(today);
+        }).length;
+
+        final progress = total == 0 ? 0.0 : completed / total;
 
         return ListView(
           padding: const EdgeInsets.all(20),
@@ -30,8 +68,9 @@ class _HomeScreenState extends State<HomeScreen> {
               style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            const Text('Manage your academic workload.'),
+            const Text('Organize. Focus. Achieve.'),
             const SizedBox(height: 24),
+
             Card(
               color: const Color(0xFF4F46E5),
               child: Padding(
@@ -40,55 +79,63 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Your Study Journey',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 23,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      'Stay organized and achieve your goals.',
-                      style: TextStyle(color: Colors.white70),
+                      'Study Progress',
+                      style: TextStyle(color: Colors.white, fontSize: 22),
                     ),
                     const SizedBox(height: 16),
-                    FilledButton.tonal(
-                      onPressed: () {
-                        setState(() => _selectedIndex = 1);
-                      },
-                      child: const Text('View Tasks'),
+                    LinearProgressIndicator(
+                      value: progress,
+                      color: Colors.white,
+                      backgroundColor: Colors.white30,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      '${(progress * 100).toStringAsFixed(0)}% Completed',
+                      style: const TextStyle(color: Colors.white),
                     ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 24),
-            const Text(
-              'Overview',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+
+            const SizedBox(height: 20),
+
+            StatisticCard(
+              title: 'Total Tasks',
+              value: total,
+              icon: Icons.assignment,
+              color: Colors.indigo,
             ),
-            const SizedBox(height: 12),
-            const Card(
-              child: ListTile(
-                leading: Icon(Icons.assignment_outlined),
-                title: Text('Academic Tasks'),
-                subtitle: Text('Manage your assignments'),
-              ),
+
+            StatisticCard(
+              title: 'Completed',
+              value: completed,
+              icon: Icons.check_circle,
+              color: Colors.green,
             ),
-            const Card(
-              child: ListTile(
-                leading: Icon(Icons.calendar_month),
-                title: Text('Upcoming Deadlines'),
-                subtitle: Text('Track your submission dates'),
-              ),
+
+            StatisticCard(
+              title: 'Pending',
+              value: pending,
+              icon: Icons.pending_actions,
+              color: Colors.orange,
             ),
-            const Card(
-              child: ListTile(
-                leading: Icon(Icons.bar_chart),
-                title: Text('Study Progress'),
-                subtitle: Text('Track your achievements'),
-              ),
+
+            StatisticCard(
+              title: 'Overdue',
+              value: overdue,
+              icon: Icons.warning_amber,
+              color: Colors.red,
+            ),
+
+            const SizedBox(height: 20),
+
+            ElevatedButton.icon(
+              onPressed: () {
+                setState(() => _selectedIndex = 1);
+              },
+              icon: const Icon(Icons.assignment),
+              label: const Text('Manage Tasks'),
             ),
           ],
         );
@@ -102,7 +149,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _dashboard(),
       const TasksScreen(),
       const CoursesScreen(),
-      const Center(child: Text('Calendar - Coming Next')),
+      const CalendarScreen(),
       const ProfileScreen(),
     ];
 

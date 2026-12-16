@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../services/auth_service.dart';
 import '../services/theme_service.dart';
+import '../services/notification_service.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -91,6 +92,28 @@ class ProfileScreen extends StatelessWidget {
                         ThemeService.instance.toggleTheme(value);
                       },
                     );
+                  },
+                ),
+              ),
+
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.notifications_active),
+                  title: const Text('Test Notification'),
+                  subtitle: const Text('Check notification permissions'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () async {
+                    try {
+                      await NotificationService.instance.requestPermission();
+
+                      await NotificationService.instance.showTestNotification();
+                    } catch (e) {
+                      if (!context.mounted) return;
+
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Notification error: $e')),
+                      );
+                    }
                   },
                 ),
               ),

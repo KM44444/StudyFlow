@@ -4,6 +4,9 @@ import 'package:intl/intl.dart';
 import '../models/task_model.dart';
 import '../services/task_service.dart';
 
+import '../models/course_model.dart';
+import '../services/course_service.dart';
+
 class AddTaskScreen extends StatefulWidget {
   final TaskModel? task;
 
@@ -14,6 +17,7 @@ class AddTaskScreen extends StatefulWidget {
 }
 
 class _AddTaskScreenState extends State<AddTaskScreen> {
+  late final Stream<List<CourseModel>> _courses;
   final _formKey = GlobalKey<FormState>();
   final _service = TaskService();
 
@@ -28,6 +32,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   @override
   void initState() {
     super.initState();
+    _courses = CourseService().getCourses();
 
     final task = widget.task;
 
@@ -128,9 +133,47 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                 decoration: const InputDecoration(labelText: 'Description'),
               ),
               const SizedBox(height: 16),
-              TextFormField(
-                controller: _course,
-                decoration: const InputDecoration(labelText: 'Course'),
+              StreamBuilder<List<CourseModel>>(
+                stream: _courses,
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return const Text('Unable to load courses.');
+                  }
+
+                  if (!snapshot.hasData) {
+                    return const LinearProgressIndicator();
+                  }
+
+                  final names = snapshot.data!
+                      .map((course) => course.name)
+                      .toSet()
+                      .toList();
+
+                  if (_course.text.isNotEmpty &&
+                      !names.contains(_course.text)) {
+                    names.add(_course.text);
+                  }
+
+                  return DropdownButtonFormField<String>(
+                    initialValue: _course.text.isEmpty ? null : _course.text,
+                    isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'Course'),
+                    items: names.map((name) {
+                      return DropdownMenuItem(value: name, child: Text(name));
+                    }).toList(),
+                    onChanged: (value) {
+                      setState(() {
+                        _course.text = value ?? '';
+                      });
+                    },
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Add and select a course';
+                      }
+                      return null;
+                    },
+                  );
+                },
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(

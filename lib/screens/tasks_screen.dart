@@ -21,6 +21,19 @@ class _TasksScreenState extends State<TasksScreen> {
   String _search = '';
   String _filter = 'All';
 
+  String _sortBy = 'Due Date';
+
+  int _priorityRank(String priority) {
+    switch (priority) {
+      case 'High':
+        return 3;
+      case 'Medium':
+        return 2;
+      default:
+        return 1;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -70,6 +83,26 @@ class _TasksScreenState extends State<TasksScreen> {
                 )
                 .toList(),
           ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                const Text('Sort by: '),
+                DropdownButton<String>(
+                  value: _sortBy,
+                  items: ['Due Date', 'Priority', 'Title'].map((value) {
+                    return DropdownMenuItem(value: value, child: Text(value));
+                  }).toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _sortBy = value);
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
           Expanded(
             child: StreamBuilder<List<TaskModel>>(
               stream: _tasks,
@@ -96,6 +129,25 @@ class _TasksScreenState extends State<TasksScreen> {
 
                   return matchesSearch && matchesFilter;
                 }).toList();
+
+                tasks.sort((a, b) {
+                  if (_sortBy == 'Priority') {
+                    final result = _priorityRank(b.priority)
+                        .compareTo(_priorityRank(a.priority));
+
+                    return result == 0
+                        ? a.dueDate.compareTo(b.dueDate)
+                        : result;
+                  }
+
+                  if (_sortBy == 'Title') {
+                    return a.title.toLowerCase().compareTo(
+                      b.title.toLowerCase(),
+                    );
+                  }
+
+                  return a.dueDate.compareTo(b.dueDate);
+                });
 
                 if (tasks.isEmpty) {
                   return const Center(child: Text('No tasks found.'));

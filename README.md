@@ -1,17 +1,14 @@
-# studyflow
+# StudyFlow (P05)
 
-A new Flutter project.
+Amir Hany | 224101521   •   Faris Firas | 224101606
 
-## Getting Started
+Android student task manager using Flutter, Firebase Auth and Firestore.
 
-This project is a starting point for a Flutter application.
+## Run
+Install Flutter and Android Studio, configure access to the intended Firebase project, then run `flutter pub get`, `flutter run` on Android. Enable email/password and configure owner-only Firestore rules. Do not publish private credentials.
 
-A few resources to get you started if this is your first Flutter project:
+## Verify
+`flutter analyze` and `flutter test`; `flutter build apk --release`. Six validator tests passed in supplied evidence. Manual tests and rules verification pending.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## AI disclosure
+ChatGPT assisted code generation, debugging and documentation. Review before submission.
